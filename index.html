@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odamız</title>
+<meta name="claude:search" content="Oda arkadaşları için tuvalet nöbeti ve oda kuralları uygulaması. Sıra kimdeyse büyük bir kartta görünür, Temizlendi butonuyla sıra sonrakine geçer, takas ve hatırlatma yapılır. Kurallar önerilir ve çoğunluk oyuyla kabul edilir. Yurt odası, ev arkadaşı nöbet çizelgesi, temizlik sırası.">
+<meta name="description" content="Oda arkadaşları için tuvalet nöbeti ve oda kuralları uygulaması">
+<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121514" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Odamız">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f4f3ef; --card:#ffffff; --ink:#1d2321; --muted:#68706d; --line:#e4e2dc;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d8efec;
+  --ok:#15803d; --ok-soft:#dcfce7; --warn:#b45309; --warn-soft:#fef3c7; --late:#b91c1c; --late-soft:#fee2e2;
+  --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --bg:#121514; --card:#1b1f1e; --ink:#ecefed; --muted:#9aa3a0; --line:#2a302e;
+    --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#123a36;
+    --ok:#4ade80; --ok-soft:#14301f; --warn:#fbbf24; --warn-soft:#3a2c0d; --late:#f87171; --late-soft:#3b1616;
+    --shadow:none;
+  }
+}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121514; --card:#1b1f1e; --ink:#ecefed; --muted:#9aa3a0; --line:#2a302e;
+    --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#123a36;
+    --ok:#4ade80; --ok-soft:#14301f; --warn:#fbbf24; --warn-soft:#3a2c0d; --late:#f87171; --late-soft:#3b1616;
+    --shadow:none;}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(100px + env(safe-area-inset-bottom));min-height:100vh}
+.muted{color:var(--muted)} .sm{font-size:13.5px} .grow{flex:1;min-width:0} .nm{font-weight:650}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px}
+.room-name{font-size:22px;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+.room-sub{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.off{background:var(--warn)}
+.me-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:650;cursor:pointer;flex:none}
+
+/* avatars */
+.av{--c:#888;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:inline-grid;place-items:center;font-size:13px;font-weight:750;flex:none;letter-spacing:.02em}
+.av.sm{width:26px;height:26px;font-size:10.5px}
+.av.lg{width:44px;height:44px;font-size:16px}
+.av.xl{width:66px;height:66px;font-size:23px}
+
+/* cards & rows */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:12.5px;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.card h3 + .row,.card p + .row,.row:first-child{border-top:0}
+.tag{font-size:11px;font-weight:750;padding:2px 7px;border-radius:999px;background:var(--bg);color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;min-width:2px}
+.cnt{text-align:right;min-width:58px}
+.cnt b{display:block;font-size:18px;line-height:1.1}
+.cnt span{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:16px 8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin:22px 0 8px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:.06em}
+
+/* buttons */
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:650;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;text-decoration:none;color:var(--ink);transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--late)}
+.btn.danger-fill{background:var(--late);border-color:var(--late);color:#fff}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.icon-btn{border:0;background:none;color:var(--muted);width:38px;height:38px;border-radius:10px;cursor:pointer;flex:none;font-size:18px;display:grid;place-items:center}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn:disabled{opacity:.25;cursor:default;background:none}
+.linklike{border:0;background:none;text-align:left;padding:0;cursor:pointer;font-weight:650}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.toolbar{display:flex;gap:8px;margin-bottom:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{background:linear-gradient(160deg,var(--accent-soft),var(--card) 72%);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero.late{background:linear-gradient(160deg,var(--late-soft),var(--card) 72%)}
+.hero.mine{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hero .lbl{font-size:12.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.hero .who{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.hero .name{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero .due{color:var(--muted);font-size:14px;margin-top:5px}
+.hero .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.hero .acts .primary{grid-column:1/-1;font-size:17px;min-height:54px}
+.hero .acts .full{grid-column:1/-1}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:750}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.late{background:var(--late-soft);color:var(--late)}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:2px 8px 14px}
+.tip{display:flex;gap:12px;align-items:center}
+.tip .ic{font-size:24px}
+
+/* rules */
+.rule{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.card h3 + .rule{border-top:0;padding-top:4px}
+.rule .num{width:28px;height:28px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex:none;font-size:14px;margin-top:1px}
+.txt{font-size:16px;white-space:pre-wrap;word-break:break-word}
+.meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.rule.dim .txt{color:var(--muted)}
+.cat{font-size:19px;line-height:1.3;flex:none}
+.vote{padding:14px 0;border-top:1px solid var(--line)}
+.card h3 + .vote{border-top:0;padding-top:4px}
+.rtop{display:flex;gap:10px;align-items:flex-start}
+.votebar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin:12px 0 6px}
+.votebar i{display:block;background:var(--ok)}
+.votebar b{display:block;background:var(--late);margin-left:auto}
+.voters{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.voters .av.y{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ok)}
+.voters .av.n{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--late)}
+.voters .av.dim{opacity:.3}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn.yes[aria-pressed=true]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn.no[aria-pressed=true]{background:var(--late-soft);border-color:var(--late);color:var(--late)}
+details.arch summary{cursor:pointer;font-weight:650;color:var(--muted);font-size:14px;list-style:none}
+details.arch summary::-webkit-details-marker{display:none}
+details.arch[open] summary{margin-bottom:6px}
+details.arch .rule:first-of-type{border-top:0}
+
+/* history */
+.day{font-size:12.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:16px 4px 8px}
+.day:first-child{margin-top:0}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0;padding-top:0}
+.ev:last-child{padding-bottom:0}
+.ev .ic{width:34px;height:34px;border-radius:11px;background:var(--bg);display:grid;place-items:center;flex:none;font-size:16px}
+.ev .grow{padding-top:6px;font-size:15px}
+.ev .tm{font-size:12.5px;color:var(--muted);white-space:nowrap;padding:7px 0 0 6px}
+.late-t{color:var(--late)}
+
+/* forms */
+input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;font-size:16px}
+textarea{resize:vertical;min-height:80px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select.inline{width:auto;padding:8px 10px;font-size:15px}
+.field{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;background:var(--card)}
+.chip input:checked + span{background:var(--accent-soft);border-color:var(--accent);font-weight:650}
+.chip input:focus-visible + span{outline:2px solid var(--accent)}
+.notice{background:var(--warn-soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:6px}
+
+/* welcome / states */
+.welcome{padding-top:18px}
+.welcome .logo{width:76px;height:76px;border-radius:22px;display:block;box-shadow:0 8px 24px rgba(15,118,110,.25)}
+.welcome h1{font-size:32px;margin:16px 0 4px;letter-spacing:-.02em}
+.welcome .lead{margin:0 0 20px;font-size:16.5px}
+.center{min-height:70vh;display:grid;place-content:center;text-align:center;gap:10px;padding:0 12px}
+.center h2{font-size:21px}
+.spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs .inner{display:flex;max-width:560px;margin:0 auto}
+nav.tabs button{flex:1;border:0;background:none;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:650;color:var(--muted);position:relative;cursor:pointer}
+nav.tabs button[aria-current=page]{color:var(--accent)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:1px;left:calc(50% + 7px);background:var(--late);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;min-width:17px;height:17px;padding:0 5px;display:grid;place-items:center;line-height:1}
+
+/* sheet */
+#sheet-root{position:fixed;inset:0;z-index:50;display:none}
+#sheet-root.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fade .15s}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:19px;margin:0 0 6px}
+.sheet .lead{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.pick{display:grid;gap:8px}
+.pick-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 12px;cursor:pointer;font-weight:650;font-size:16px;text-align:left;width:100%}
+.pick-row.on{border-color:var(--accent);background:var(--accent-soft)}
+.pick-row .sub{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:500}
+.codebox{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+@keyframes up{from{transform:translateY(40px);opacity:.3}}
+@keyframes fade{from{opacity:0}}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:550;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{border:0;background:rgba(127,127,127,.25);color:inherit;font-weight:800;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+#toast span{padding-right:6px}
+
+/* print: kapıya asılacak sayfa */
+#print-area{display:none}
+@media print{
+  html,body{background:#fff;color:#000}
+  #app,nav.tabs,#sheet-root,#toast{display:none!important}
+  #print-area{display:block;padding:10mm;font:13pt/1.5 Georgia,"Times New Roman",serif}
+  #print-area h1{font-size:26pt;margin:0 0 4mm}
+  #print-area h2{font-size:15pt;margin:8mm 0 3mm;text-transform:uppercase;letter-spacing:.08em;font-family:system-ui,sans-serif}
+  #print-area li{margin:0 0 2.5mm}
+  #print-area .pf{margin-top:10mm;font-size:10pt;color:#555;font-family:system-ui,sans-serif}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="spinner"></div></div></div>
+<nav class="tabs" id="tabs" hidden></nav>
+<div id="sheet-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print-area"></div>
+<noscript><p style="padding:24px">Odamız için JavaScript gerekli.</p></noscript>
+<script src="config.js"></script>
+<script type="module">
+/* Odamız — oda nöbeti ve kuralları. MIT lisansı. */
+
+/* ================= ayarlar & sabitler ================= */
+const CFG = Object.assign({ firebase: null, defaultNames: [], defaultRoomName: '' }, window.ODAMIZ_CONFIG || {});
+const HAS_FB = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
+const APP_VERSION = '1.0.0';
+const FB_VERSION = '13.5.1';
+const LOG_MAX = 400;
+const DAY = 864e5;
+const COLORS = ['#d1495b','#2a9d8f','#c97b16','#6d597a','#3d6fb6','#e0663a','#5b8c51','#b5487f','#1f8a9e','#8a6d3b'];
+const CATS = [
+  { k: 'temizlik', e: '🧽', l: 'Temizlik' },
+  { k: 'sessizlik', e: '🤫', l: 'Sessizlik' },
+  { k: 'misafir', e: '🚪', l: 'Misafir' },
+  { k: 'esya', e: '📦', l: 'Ortak eşya' },
+  { k: 'yemek', e: '🍽️', l: 'Yemek' },
+  { k: 'diger', e: '📌', l: 'Diğer' },
+];
+const PERIODS = [[1, 'Her gün'], [2, '2 günde bir'], [3, '3 günde bir'], [7, 'Haftada bir'], [14, '2 haftada bir']];
+const LOGO = `<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0f766e"/><rect x="150" y="96" width="212" height="328" rx="26" fill="#fff"/><rect x="182" y="132" width="148" height="112" rx="14" fill="#d8efec"/><rect x="182" y="270" width="148" height="120" rx="14" fill="#d8efec"/><circle cx="306" cy="257" r="13" fill="#0f766e"/><path d="M398 84l11 29 29 11-29 11-11 29-11-29-29-11 29-11z" fill="#fcd34d"/><path d="M110 150l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#fcd34d"/><rect x="96" y="420" width="320" height="20" rx="10" fill="#fff" opacity=".35"/></svg>`;
+
+class UserError extends Error {}
+
+/* ================= yardımcılar ================= */
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => { try { return crypto.randomUUID().replace(/-/g, '').slice(0, 12); } catch { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); } };
+const sod = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const fmtLong = t => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }).format(t);
+const fmtShort = t => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(t);
+const fmtTime = t => new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }).format(t);
+const lowTR = s => String(s).toLocaleLowerCase('tr-TR');
+const initials = n => { const p = String(n).trim().split(/\s+/).filter(Boolean); if (!p.length) return '?'; return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toLocaleUpperCase('tr-TR'); };
+const first = n => String(n || '').trim().split(/\s+/)[0] || 'Biri';
+const periodLabel = d => (PERIODS.find(p => p[0] === d) || [d, `${d} günde bir`])[1];
+const catE = k => (CATS.find(c => c.k === k) || CATS[CATS.length - 1]).e;
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+
+/* Türkçe ekler: Kayra'da / Burak'ta, Kayra'ya / Diyar'a, Kayra'nın / Yusuf'un, Kayra'yı / Burak'ı */
+const VOW = 'aeıioöuü';
+const lastV = w => { const s = lowTR(w); for (let i = s.length - 1; i >= 0; i--) if (VOW.includes(s[i])) return s[i]; return 'e'; };
+const endsV = w => VOW.includes(lowTR(w).slice(-1));
+const hardC = w => 'fstkçşhp'.includes(lowTR(w).slice(-1));
+const backV = v => 'aıou'.includes(v);
+const H4 = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' };
+const loc = w => `${w}'${hardC(w) ? 't' : 'd'}${backV(lastV(w)) ? 'a' : 'e'}`;
+const dat = w => `${w}'${endsV(w) ? 'y' : ''}${backV(lastV(w)) ? 'a' : 'e'}`;
+const gen = w => `${w}'${endsV(w) ? 'n' : ''}${H4[lastV(w)]}n`;
+const acc = w => `${w}'${endsV(w) ? 'y' : ''}${H4[lastV(w)]}`;
+
+/* güvenli yerel depolama (bazı gömülü sayfalarda localStorage kapalı olabilir) */
+const memLS = {};
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return memLS[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { memLS[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch { delete memLS[k]; } },
+};
+
+/* ================= oda mantığı ================= */
+const needOf = n => Math.floor(n / 2) + 1;               // 6 kişide 4 kabul
+const byId = (s, id) => s.members.find(m => m.id === id);
+const curIdx = s => Math.max(0, s.members.findIndex(m => m.id === s.currentId));
+const nextId = (s, id) => { const i = s.members.findIndex(m => m.id === id); return s.members[(i + 1) % s.members.length].id; };
+const dueAt = s => addDays(sod(s.turnStart), s.periodDays);  // son gün (o günün başı)
+const dayDiff = s => Math.round((dueAt(s) - sod(Date.now())) / DAY);
+
+function statusOf(dd) {
+  if (dd < 0) return { cls: 'late', text: `${-dd} gün gecikti` };
+  if (dd === 0) return { cls: 'warn', text: 'Bugün son gün' };
+  if (dd === 1) return { cls: 'warn', text: 'Yarın son gün' };
+  return { cls: 'ok', text: `${dd} gün kaldı` };
+}
+
+function pushLog(s, e) {
+  e.id = e.id || uid();
+  e.at = e.at || Date.now();
+  if (e.by && !e.byName) { const m = byId(s, e.by); if (m) e.byName = m.name; }
+  s.log.push(e);
+  if (s.log.length > LOG_MAX) s.log.splice(0, s.log.length - LOG_MAX);
+  return e.id;
+}
+
+/* bekleyen kuralları oy sayısına göre kabul/ret et */
+function evaluate(s) {
+  const ids = new Set(s.members.map(m => m.id));
+  const n = s.members.length, need = needOf(n), out = [];
+  for (const r of s.rules) {
+    if (r.status !== 'pending') continue;
+    r.votes = r.votes || {};
+    for (const k of Object.keys(r.votes)) if (!ids.has(k)) delete r.votes[k];
+    const v = Object.values(r.votes);
+    const yes = v.filter(x => x === 'y').length, no = v.filter(x => x === 'n').length;
+    if (yes >= need) { r.status = 'active'; r.decidedAt = Date.now(); pushLog(s, { t: 'rule_ok', rule: r.text }); out.push('active'); }
+    else if (n - no < need) { r.status = 'rejected'; r.decidedAt = Date.now(); pushLog(s, { t: 'rule_no', rule: r.text }); out.push('rejected'); }
+  }
+  return out;
+}
+
+function needMe(s, me) { const m = byId(s, me); if (!m) throw new UserError('Önce kim olduğunu seç'); return m; }
+const cleanText = (t, max) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+const A = {
+  clean(s, me) {
+    needMe(s, me);
+    const cur = byId(s, s.currentId) || s.members[0];
+    const now = Date.now();
+    const e = { t: 'clean', by: me, who: cur.id, whoName: cur.name, late: Math.max(0, -dayDiff(s)), prevTurnStart: s.turnStart, prevLast: cur.lastCleanAt ?? null, at: now };
+    cur.cleanCount = (cur.cleanCount || 0) + 1;
+    cur.lastCleanAt = now;
+    s.currentId = nextId(s, cur.id);
+    s.turnStart = now;
+    e.nextId = s.currentId;
+    const id = pushLog(s, e);
+    return { id, who: cur.name, next: byId(s, s.currentId).name };
+  },
+  undoClean(s, id) {
+    const i = s.log.findIndex(e => e.id === id);
+    if (i < 0) throw new UserError('Geri alınacak kayıt bulunamadı');
+    const e = s.log[i], m = byId(s, e.who);
+    if (s.currentId !== e.nextId || !m) throw new UserError('Sıra o arada değişti, geri alınamadı');
+    m.cleanCount = Math.max(0, (m.cleanCount || 1) - 1);
+    m.lastCleanAt = e.prevLast ?? null;
+    s.currentId = e.who;
+    s.turnStart = e.prevTurnStart;
+    s.log.splice(i, 1);
+  },
+  swap(s, me, otherId) {
+    needMe(s, me);
+    const a = curIdx(s), b = s.members.findIndex(m => m.id === otherId);
+    if (b < 0 || a === b) throw new UserError('Takas yapılamadı');
+    const ma = s.members[a], mb = s.members[b];
+    s.members[a] = mb; s.members[b] = ma; s.currentId = mb.id;
+    const id = pushLog(s, { t: 'swap', by: me, a: ma.id, aName: ma.name, b: mb.id, bName: mb.name });
+    return { id, a: ma.id, b: mb.id, aName: ma.name, bName: mb.name };
+  },
+  unswap(s, info) {
+    const ia = s.members.findIndex(m => m.id === info.a), ib = s.members.findIndex(m => m.id === info.b);
+    if (s.currentId !== info.b || ia < 0 || ib < 0) throw new UserError('Sıra o arada değişti, geri alınamadı');
+    [s.members[ia], s.members[ib]] = [s.members[ib], s.members[ia]];
+    s.currentId = info.a;
+    const i = s.log.findIndex(e => e.id === info.id);
+    if (i >= 0) s.log.splice(i, 1);
+  },
+  addRule(s, me, text, cat) {
+    const m = needMe(s, me);
+    text = String(text ?? '').trim().slice(0, 280);
+    if (!text) throw new UserError('Kural boş olamaz');
+    s.rules.push({ id: uid(), text, cat: CATS.some(c => c.k === cat) ? cat : 'diger', by: me, byName: m.name, at: Date.now(), status: 'pending', votes: { [me]: 'y' } });
+    pushLog(s, { t: 'rule_add', by: me, rule: text });
+    return evaluate(s)[0] || 'pending';
+  },
+  vote(s, me, ruleId, v) {
+    needMe(s, me);
+    const r = s.rules.find(x => x.id === ruleId);
+    if (!r || r.status !== 'pending') throw new UserError('Bu oylama kapanmış');
+    r.votes = r.votes || {};
+    if (r.votes[me] === v) delete r.votes[me]; else r.votes[me] = v;
+    return evaluate(s)[0] || null;
+  },
+  withdraw(s, me, ruleId) {
+    const i = s.rules.findIndex(x => x.id === ruleId);
+    if (i < 0) return;
+    const r = s.rules[i];
+    if (r.by !== me || r.status !== 'pending') throw new UserError('Sadece kendi önerini geri çekebilirsin');
+    s.rules.splice(i, 1);
+    pushLog(s, { t: 'rule_back', by: me, rule: r.text });
+  },
+  removeRule(s, me, ruleId) {
+    needMe(s, me);
+    const r = s.rules.find(x => x.id === ruleId);
+    if (!r || r.status !== 'active') throw new UserError('Kural bulunamadı');
+    r.status = 'removed'; r.decidedAt = Date.now();
+    pushLog(s, { t: 'rule_del', by: me, rule: r.text });
+  },
+  reopen(s, me, ruleId) {
+    const m = needMe(s, me);
+    const i = s.rules.findIndex(x => x.id === ruleId);
+    if (i < 0) throw new UserError('Kural bulunamadı');
+    const [r] = s.rules.splice(i, 1);
+    Object.assign(r, { status: 'pending', votes: { [me]: 'y' }, at: Date.now(), by: me, byName: m.name });
+    delete r.decidedAt;
+    s.rules.push(r);
+    pushLog(s, { t: 'rule_reopen', by: me, rule: r.text });
+    return evaluate(s)[0] || 'pending';
+  },
+  setPeriod(s, me, d) {
+    needMe(s, me);
+    d = Math.min(60, Math.max(1, Math.round(+d || 7)));
+    if (d === s.periodDays) return;
+    s.periodDays = d;
+    pushLog(s, { t: 'period', by: me, days: d });
+  },
+  setName(s, me, name) {
+    needMe(s, me);
+    name = cleanText(name, 40);
+    if (!name) throw new UserError('Oda adı boş olamaz');
+    s.name = name;
+    pushLog(s, { t: 'room', by: me, name });
+  },
+  addMember(s, me, name) {
+    needMe(s, me);
+    name = cleanText(name, 40);
+    if (!name) throw new UserError('İsim boş olamaz');
+    if (s.members.length >= 30) throw new UserError('En fazla 30 kişi');
+    if (s.members.some(m => lowTR(m.name) === lowTR(name))) throw new UserError('Bu isim zaten var');
+    const used = new Set(s.members.map(m => m.color));
+    const color = COLORS.find(c => !used.has(c)) || COLORS[s.members.length % COLORS.length];
+    s.members.push({ id: uid(), name, color, cleanCount: 0, lastCleanAt: null });
+    pushLog(s, { t: 'm_add', by: me, name });
+    evaluate(s);
+  },
+  renameMember(s, me, id, name) {
+    needMe(s, me);
+    const m = byId(s, id);
+    name = cleanText(name, 40);
+    if (!m || !name || m.name === name) return;
+    const from = m.name; m.name = name;
+    pushLog(s, { t: 'm_ren', by: me, from, to: name });
+  },
+  removeMember(s, me, id) {
+    needMe(s, me);
+    if (s.members.length <= 2) throw new UserError('Odada en az 2 kişi kalmalı');
+    const m = byId(s, id);
+    if (!m) return;
+    if (s.currentId === id) { s.currentId = nextId(s, id); s.turnStart = Date.now(); }
+    s.members = s.members.filter(x => x.id !== id);
+    pushLog(s, { t: 'm_del', by: me, name: m.name });
+    evaluate(s);
+  },
+  move(s, me, id, dir) {
+    needMe(s, me);
+    const i = s.members.findIndex(m => m.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= s.members.length) return;
+    [s.members[i], s.members[j]] = [s.members[j], s.members[i]];
+  },
+};
+
+function newRoomState(name, names, period) {
+  const now = Date.now();
+  const members = names.map((n, i) => ({ id: uid(), name: n, color: COLORS[i % COLORS.length], cleanCount: 0, lastCleanAt: null }));
+  return { v: 1, name, createdAt: now, periodDays: period, members, currentId: members[0].id, turnStart: now, rules: [], log: [{ id: uid(), t: 'create', at: now }], updatedAt: now };
+}
+
+/* ================= depolama ================= */
+const plain = o => JSON.parse(JSON.stringify(o));  // Firestore undefined sevmez
+
+/* Deneme modu: veriler sadece bu cihazda */
+function makeLocalStore() {
+  const KEY = 'odamiz:local:room';
+  const subs = new Set();
+  const load = () => { try { const raw = ls.get(KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } };
+  const save = s => ls.set(KEY, JSON.stringify(s));
+  const emit = () => { const s = load(); subs.forEach(cb => cb(s, {})); };
+  addEventListener('storage', e => { if (e.key === KEY) emit(); });
+  return {
+    mode: 'local', code: null,
+    exists: () => !!load(),
+    async create(s) { save(s); },
+    subscribe(cb) { subs.add(cb); cb(load(), {}); return () => subs.delete(cb); },
+    async mutate(fn) {
+      const s = load();
+      if (!s) throw new UserError('Oda bulunamadı');
+      const r = fn(s);
+      s.updatedAt = Date.now();
+      save(s); emit();
+      return r;
+    },
+    reset() { ls.del(KEY); },
+  };
+}
+
+/* Paylaşımlı mod: herkes aynı Firestore belgesini görür (rooms/{ODA-KODU}) */
+async function makeFirebaseStore(cfg, code) {
+  const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}`;
+  const { initializeApp, getApps } = await import(`${base}/firebase-app.js`);
+  const F = await import(`${base}/firebase-firestore.js`);
+  const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch { db = F.getFirestore(app); }
+  const ref = F.doc(db, 'rooms', code);
+  return {
+    mode: 'firebase', code,
+    async create(s) { await F.setDoc(ref, plain(s)); },
+    subscribe(cb, onErr) {
+      return F.onSnapshot(ref, { includeMetadataChanges: true },
+        snap => cb(snap.exists() ? snap.data() : null, { fromCache: snap.metadata.fromCache }),
+        err => onErr && onErr(err));
+    },
+    async mutate(fn) {
+      let out;
+      await F.runTransaction(db, async tx => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) throw new UserError('Oda bulunamadı');
+        const s = snap.data();
+        out = fn(s);
+        s.updatedAt = Date.now();
+        tx.set(ref, plain(s));
+      });
+      return out;
+    },
+  };
+}
+
+/* ================= uygulama durumu ================= */
+let store = null, S = null, me = null, unsub = null;
+let screen = 'loading', tab = 'nobet', offline = false, errMsg = '';
+let justCreated = false, archOpen = false, deferredPrompt = null, sheet = null, lastShare = '';
+
+const meKey = () => `odamiz:me:${store && store.mode === 'firebase' ? store.code : 'local'}`;
+const nm = (id, snap) => (S && byId(S, id)?.name) || snap || 'Biri';
+
+function genCode() {
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const a = new Uint32Array(12); crypto.getRandomValues(a);
+  let c = ''; for (let i = 0; i < 12; i++) { c += AL[a[i] % AL.length]; if (i === 3 || i === 7) c += '-'; }
+  return c;
+}
+function normCode(x) {
+  if (!x) return null;
+  x = String(x);
+  const q = x.match(/[?&]oda=([A-Za-z0-9-]+)/); if (q) x = q[1];
+  const m = x.toUpperCase().match(/[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}/);
+  if (!m) return null;
+  const c = m[0].replace(/-/g, '');
+  return `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`;
+}
+const roomLink = () => store && store.code ? `${location.origin}${location.pathname}?oda=${encodeURIComponent(store.code)}` : '';
+function setUrlCode(code) { try { const u = new URL(location.href); if (code) u.searchParams.set('oda', code); else u.searchParams.delete('oda'); history.replaceState(null, '', u); } catch {} }
+
+function errText(e) {
+  if (e instanceof UserError) return e.message;
+  const m = String((e && (e.code || e.message)) || e);
+  if (/offline|unavailable|network|failed to fetch|deadline/i.test(m)) return 'İnternet yok gibi görünüyor, tekrar dene';
+  if (/permission/i.test(m)) return 'İzin yok: Firestore kurallarını kontrol et (README)';
+  return 'Bir şeyler ters gitti, tekrar dene';
+}
+async function run(fn) {
+  try { return { ok: true, v: await store.mutate(s => fn(s)) }; }
+  catch (e) { console.error(e); toast(errText(e)); return { ok: false }; }
+}
+
+/* ================= görünümler ================= */
+const av = (m, size = '') => `<span class="av ${size}" style="--c:${esc(m.color)}" aria-hidden="true">${esc(initials(m.name))}</span>`;
+const periodOptions = sel => { const opts = PERIODS.some(p => p[0] === sel) ? PERIODS : [...PERIODS, [sel, `${sel} günde bir`]]; return opts.map(([d, l]) => `<option value="${d}" ${d === sel ? 'selected' : ''}>${l}</option>`).join(''); };
+
+const ICONS = {
+  nobet: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  kurallar: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01" stroke-width="2.6"/>',
+  gecmis: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  ayarlar: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+};
+
+function renderTabs(show) {
+  const nav = $('#tabs');
+  if (!show) { nav.hidden = true; return; }
+  nav.hidden = false;
+  const pendingMine = S.rules.filter(r => r.status === 'pending' && !(r.votes || {})[me]).length;
+  const items = [['nobet', 'Nöbet', S.currentId === me ? '!' : ''], ['kurallar', 'Kurallar', pendingMine || ''], ['gecmis', 'Geçmiş', ''], ['ayarlar', 'Ayarlar', '']];
+  nav.innerHTML = `<div class="inner">${items.map(([k, l, b]) => `<button data-act="tab" data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${l}${b !== '' ? `<span class="badge">${b}</span>` : ''}</button>`).join('')}</div>`;
+}
+
+function render() {
+  const app = $('#app');
+  if (screen === 'loading') { app.innerHTML = `<div class="center"><div class="spinner"></div><p class="muted" id="load-hint">Oda yükleniyor…</p></div>`; renderTabs(false); return; }
+  if (screen === 'error') { app.innerHTML = viewError(); renderTabs(false); return; }
+  if (screen === 'welcome') { app.innerHTML = viewWelcome(); renderTabs(false); return; }
+  if (screen === 'notfound') { app.innerHTML = viewNotFound(); renderTabs(false); return; }
+  const body = tab === 'kurallar' ? viewRules() : tab === 'gecmis' ? viewHistory() : tab === 'ayarlar' ? viewSettings() : viewNobet();
+  app.innerHTML = viewHeader() + body;
+  renderTabs(true);
+}
+
+function viewHeader() {
+  const m = byId(S, me);
+  const mode = store.mode === 'firebase'
+    ? `<span class="dot ${offline ? 'off' : ''}"></span>${offline ? 'Çevrimdışı' : 'Canlı'}`
+    : `<span class="dot off"></span>Deneme modu`;
+  return `<header class="top"><div class="grow"><div class="room-name">${esc(S.name || 'Odamız')}</div><div class="room-sub">${S.members.length} kişi · ${mode}</div></div>${m ? `<button class="me-chip" data-act="who" aria-label="Kim olduğunu değiştir">${av(m, 'sm')}${esc(first(m.name))}</button>` : ''}</header>`;
+}
+
+function viewNobet() {
+  const cur = byId(S, S.currentId) || S.members[0];
+  const dd = dayDiff(S), st = statusOf(dd), due = dueAt(S), mine = cur.id === me;
+  const n = S.members.length, ci = curIdx(S);
+  let h = `<section class="hero ${st.cls === 'late' ? 'late' : ''} ${mine ? 'mine' : ''}">
+    <div class="lbl">🧻 Tuvalet nöbeti</div>
+    <div class="who">${av(cur, 'xl')}<div class="grow"><div class="name">${mine ? 'Sıra sende!' : esc(cur.name)}</div><div class="due">${mine ? `${esc(cur.name)} · ` : ''}Son gün: ${fmtLong(due)}</div></div></div>
+    <span class="pill ${st.cls}">${st.text}</span>
+    <div class="acts">
+      <button class="btn primary" data-act="clean">✓ Temizlendi</button>
+      ${mine ? '' : `<button class="btn" data-act="remind">🔔 Hatırlat</button>`}
+      <button class="btn ${mine ? 'full' : ''}" data-act="swap" ${n < 2 ? 'disabled' : ''}>⇄ Takas et</button>
+    </div>
+  </section>`;
+
+  let rows = '';
+  const base = Math.max(due, sod(Date.now()));  // gecikme varsa tahminler bugünden başlar
+  for (let k = 1; k < n; k++) {
+    const m = S.members[(ci + k) % n];
+    rows += `<div class="row">${av(m)}<div class="grow nm">${esc(m.name)}${m.id === me ? '<span class="tag acc">sen</span>' : ''}</div><div class="muted sm">${k === 1 ? 'sıradaki · ' : ''}~${fmtShort(addDays(base, k * S.periodDays))}</div></div>`;
+  }
+  h += `<section class="card"><h3>Sıradakiler</h3>${rows || '<p class="empty">Odada tek kişi var.</p>'}</section>`;
+
+  const max = Math.max(1, ...S.members.map(m => m.cleanCount || 0));
+  const sorted = [...S.members].sort((a, b) => (b.cleanCount || 0) - (a.cleanCount || 0) || a.name.localeCompare(b.name, 'tr'));
+  h += `<section class="card"><h3>Kim kaç kez temizledi</h3>${sorted.map(m => `<div class="row">${av(m, 'sm')}<div class="grow"><div class="nm sm">${esc(m.name)}</div><div class="bar"><i style="width:${((m.cleanCount || 0) / max) * 100}%;background:${esc(m.color)}"></i></div></div><div class="cnt"><b>${m.cleanCount || 0}</b><span>${m.lastCleanAt ? fmtShort(m.lastCleanAt) : '—'}</span></div></div>`).join('')}</section>`;
+  h += `<p class="hint">${periodLabel(S.periodDays)} · Sıra, temizlik işaretlenince bir sonraki kişiye geçer.</p>`;
+
+  if (!isStandalone() && !ls.get('odamiz:tip-install')) {
+    h += `<section class="card tip"><span class="ic">📲</span><div class="grow sm"><b>Ana ekrana ekle</b><br><span class="muted">Uygulama gibi tek dokunuşla açılsın.</span></div><button class="btn sm" data-act="tip-how">Nasıl?</button><button class="icon-btn" data-act="tip-close" aria-label="Kapat">✕</button></section>`;
+  }
+  return h;
+}
+
+function voteCard(r) {
+  const n = S.members.length, votes = r.votes || {};
+  const vals = Object.values(votes);
+  const yes = vals.filter(v => v === 'y').length, no = vals.filter(v => v === 'n').length;
+  const my = votes[me];
+  const voters = S.members.map(m => `<span class="av sm ${votes[m.id] === 'y' ? 'y' : votes[m.id] === 'n' ? 'n' : 'dim'}" style="--c:${esc(m.color)}" title="${esc(m.name)}: ${votes[m.id] === 'y' ? 'kabul' : votes[m.id] === 'n' ? 'ret' : 'oy vermedi'}">${esc(initials(m.name))}</span>`).join('');
+  return `<div class="vote">
+    <div class="rtop"><span class="cat" aria-hidden="true">${catE(r.cat)}</span><div class="grow"><div class="txt">${esc(r.text)}</div><div class="meta">${esc(first(nm(r.by, r.byName)))} önerdi · ${fmtShort(r.at)}</div></div>${r.by === me ? `<button class="icon-btn" data-act="withdraw" data-id="${esc(r.id)}" aria-label="Öneriyi geri çek">✕</button>` : ''}</div>
+    <div class="votebar"><i style="width:${(yes / n) * 100}%"></i><b style="width:${(no / n) * 100}%"></b></div>
+    <div class="meta">${yes} kabul · ${no} ret · ${Math.max(0, n - yes - no)} kişi oy vermedi</div>
+    <div class="voters">${voters}</div>
+    <div class="vbtns"><button class="btn yes" data-act="vote" data-id="${esc(r.id)}" data-v="y" aria-pressed="${my === 'y'}">👍 Kabul</button><button class="btn no" data-act="vote" data-id="${esc(r.id)}" data-v="n" aria-pressed="${my === 'n'}">👎 Ret</button></div>
+  </div>`;
+}
+
+function viewRules() {
+  const need = needOf(S.members.length);
+  const pending = S.rules.filter(r => r.status === 'pending');
+  const active = S.rules.filter(r => r.status === 'active');
+  const arch = S.rules.filter(r => r.status === 'rejected' || r.status === 'removed');
+  let h = `<div class="toolbar"><button class="btn primary grow" data-act="new-rule">＋ Kural öner</button><button class="btn" data-act="share-rules">Paylaş</button>${CFG.preview ? '' : `<button class="btn" data-act="print" aria-label="Kapıya asmak için yazdır">🖨️</button>`}</div>`;
+  if (pending.length) h += `<section class="card"><h3>Oylamada · geçmesi için ${need} kabul</h3>${pending.map(voteCard).join('')}</section>`;
+  h += `<section class="card"><h3>Oda kuralları</h3>${active.length
+    ? active.map((r, i) => `<div class="rule"><span class="num">${i + 1}</span><div class="grow"><div class="txt">${catE(r.cat)} ${esc(r.text)}</div><div class="meta">${esc(first(nm(r.by, r.byName)))} önerdi · ${fmtShort(r.decidedAt || r.at)} tarihinde kabul edildi</div></div><button class="icon-btn" data-act="rule-menu" data-id="${esc(r.id)}" aria-label="Kural seçenekleri">⋯</button></div>`).join('')
+    : `<div class="empty">Henüz kabul edilmiş kural yok.<br>Bir kural öner; ${need} kişi kabul edince burada listelenir.</div>`}</section>`;
+  if (arch.length) h += `<details class="card arch" ${archOpen ? 'open' : ''}><summary>Arşiv · reddedilen ve kaldırılan kurallar (${arch.length})</summary>${arch.map(r => `<div class="rule dim"><span class="cat" aria-hidden="true">${r.status === 'rejected' ? '❌' : '🗑️'}</span><div class="grow"><div class="txt">${esc(r.text)}</div><div class="meta">${r.status === 'rejected' ? 'Reddedildi' : 'Kaldırıldı'} · ${fmtShort(r.decidedAt || r.at)}</div></div><button class="btn sm" data-act="reopen" data-id="${esc(r.id)}">Tekrar oyla</button></div>`).join('')}</details>`;
+  return h;
+}
+
+function evText(e) {
+  const B = (id, snap) => `<b>${esc(first(nm(id, snap)))}</b>`;
+  const q = t => `“${esc(t)}”`;
+  const byOther = (...ids) => e.by && !ids.includes(e.by) ? ` <span class="muted">· ${esc(first(nm(e.by, e.byName)))} işaretledi</span>` : '';
+  switch (e.t) {
+    case 'create': return ['🏠', 'Oda kuruldu'];
+    case 'clean': return ['🧽', `${B(e.who, e.whoName)} tuvaleti temizledi${e.late ? ` <span class="late-t">· ${e.late} gün gecikmeli</span>` : ''}${byOther(e.who)}`];
+    case 'swap': return ['⇄', `${B(e.a, e.aName)} ile ${B(e.b, e.bName)} sırayı takas etti${byOther(e.a, e.b)}`];
+    case 'rule_add': return ['🗳️', `${B(e.by, e.byName)} kural önerdi: ${q(e.rule)}`];
+    case 'rule_ok': return ['✅', `Kural kabul edildi: ${q(e.rule)}`];
+    case 'rule_no': return ['❌', `Kural reddedildi: ${q(e.rule)}`];
+    case 'rule_del': return ['🗑️', `${B(e.by, e.byName)} kuralı kaldırdı: ${q(e.rule)}`];
+    case 'rule_back': return ['↩️', `${B(e.by, e.byName)} önerisini geri çekti: ${q(e.rule)}`];
+    case 'rule_reopen': return ['🗳️', `${B(e.by, e.byName)} kuralı tekrar oylamaya açtı: ${q(e.rule)}`];
+    case 'm_add': return ['👋', `${B(e.by, e.byName)} odaya <b>${esc(e.name)}</b> ekledi`];
+    case 'm_del': return ['🚪', `${B(e.by, e.byName)} <b>${esc(acc(e.name))}</b> odadan çıkardı`];
+    case 'm_ren': return ['✏️', `İsim değişti: ${esc(e.from)} → <b>${esc(e.to)}</b>`];
+    case 'period': return ['⚙️', `${B(e.by, e.byName)} nöbet sıklığını “${esc(periodLabel(e.days))}” yaptı`];
+    case 'room': return ['⚙️', `${B(e.by, e.byName)} oda adını “${esc(e.name)}” yaptı`];
+    default: return ['•', esc(e.t)];
+  }
+}
+
+function viewHistory() {
+  const items = [...S.log].reverse();
+  if (!items.length) return `<section class="card"><div class="empty">Henüz bir şey olmadı.</div></section>`;
+  const today = sod(Date.now()), yest = addDays(today, -1);
+  let h = '', lastDay = null;
+  for (const e of items) {
+    const d = sod(e.at);
+    if (d !== lastDay) {
+      if (lastDay !== null) h += '</section>';
+      h += `<div class="day">${d === today ? 'Bugün' : d === yest ? 'Dün' : fmtLong(d)}</div><section class="card">`;
+      lastDay = d;
+    }
+    const [ic, html] = evText(e);
+    h += `<div class="ev"><span class="ic" aria-hidden="true">${ic}</span><div class="grow">${html}</div><span class="tm">${fmtTime(e.at)}</span></div>`;
+  }
+  return h + '</section>';
+}
+
+function viewSettings() {
+  const m = byId(S, me);
+  let h = `<section class="card"><h3>Sen</h3><div class="row">${m ? av(m, 'lg') : ''}<div class="grow"><div class="nm">${m ? esc(m.name) : 'Seçilmedi'}</div><div class="muted sm">Bu cihazda bu isimle görünüyorsun</div></div><button class="btn sm" data-act="who">Değiştir</button></div></section>`;
+  h += `<section class="card"><h3>Oda</h3>
+    <div class="row"><div class="grow"><div class="muted sm">Oda adı</div><div class="nm">${esc(S.name)}</div></div><button class="btn sm" data-act="rename-room">Düzenle</button></div>
+    <div class="row"><div class="grow"><label class="nm" for="s-period">Nöbet sıklığı</label><div class="muted sm">Her kişinin temizlik için süresi</div></div><select id="s-period" class="inline" data-change="period">${periodOptions(S.periodDays)}</select></div>
+  </section>`;
+  h += `<section class="card"><h3>Nöbet sırası</h3><p class="muted sm" style="margin:-2px 0 4px">Sıra yukarıdan aşağı döner. Okla yer değiştir, isme dokunup düzelt.</p>
+    ${S.members.map((x, i) => `<div class="row">${av(x)}<button class="grow linklike" data-act="m-rename" data-id="${esc(x.id)}">${esc(x.name)}${x.id === S.currentId ? '<span class="tag acc">nöbette</span>' : ''}</button><button class="icon-btn" data-act="m-up" data-id="${esc(x.id)}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(x.name)} yukarı">↑</button><button class="icon-btn" data-act="m-down" data-id="${esc(x.id)}" ${i === S.members.length - 1 ? 'disabled' : ''} aria-label="${esc(x.name)} aşağı">↓</button><button class="icon-btn" data-act="m-remove" data-id="${esc(x.id)}" aria-label="${esc(x.name)} odadan çıkar">✕</button></div>`).join('')}
+    <button class="btn block" data-act="m-add" style="margin-top:10px">＋ Kişi ekle</button>
+  </section>`;
+  if (store.mode === 'firebase') {
+    h += `<section class="card"><h3>Davet</h3><div class="row"><div class="grow"><div class="muted sm">Oda kodu</div><div class="code">${esc(store.code)}</div></div><button class="btn sm primary" data-act="invite">Davet et</button></div></section>`;
+  } else {
+    h += `<section class="card"><h3>Deneme modu</h3><p class="sm" style="margin:0">Veriler şu an sadece bu cihazda duruyor. Herkesin aynı odayı canlı görmesi için uygulamayı Firebase ile yayınla (README → Kurulum). Sonra oda linkini WhatsApp grubuna atman yeterli.</p></section>`;
+  }
+  if (!isStandalone()) {
+    h += `<section class="card" id="install"><h3>Ana ekrana ekle</h3>${deferredPrompt ? `<button class="btn primary block" data-act="install">📲 Uygulama olarak yükle</button>` : ''}<p class="sm" style="margin:${deferredPrompt ? '12px' : '0'} 0 0"><b>iPhone:</b> Safari'de Paylaş ⬆️ → “Ana Ekrana Ekle”.<br><b>Android:</b> Chrome menüsü ⋮ → “Ana ekrana ekle” / “Uygulamayı yükle”.<br><b>Bilgisayar:</b> Chrome veya Edge adres çubuğundaki yükle simgesi.</p></section>`;
+  }
+  h += `<section class="card"><h3>Diğer</h3>${store.mode === 'firebase'
+    ? `<button class="btn block danger" data-act="leave">Bu cihazda odadan çık</button>`
+    : `<button class="btn block danger" data-act="reset-local">Deneme verilerini sıfırla</button>`}</section>`;
+  h += `<p class="foot">Odamız v${APP_VERSION} · açık kaynak (MIT)</p>`;
+  return h;
+}
+
+function viewWelcome() {
+  return `<div class="welcome">
+    ${LOGO}
+    <h1>Odamız</h1>
+    <p class="muted lead">Tuvalet nöbeti ve oda kuralları, herkesin cebinde.</p>
+    ${HAS_FB ? '' : `<div class="notice"><b>Deneme modu.</b> Firebase ayarlanmadığı için veriler sadece bu cihazda tutulur. Herkesin aynı odayı görmesi için <code>config.js</code> dosyasına Firebase bilgilerini ekle (README'de adım adım anlatılıyor).</div>`}
+    ${HAS_FB ? `<form class="card" id="f-join"><h3>Odaya katıl</h3><p class="muted sm" style="margin:0 0 10px">Oda linki geldiyse linke dokunman yeter. Ya da linki veya kodu buraya yapıştır:</p><input type="text" id="j-code" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn block" style="margin-top:10px">Katıl</button></form>` : ''}
+    <form class="card" id="f-create">
+      <h3>Yeni oda kur</h3>
+      <label class="field" for="c-name" style="margin-top:4px">Oda adı</label>
+      <input type="text" id="c-name" maxlength="40" placeholder="Örn. 214 numaralı oda" value="${esc(CFG.defaultRoomName || '')}">
+      <label class="field" for="c-members">Oda arkadaşları · her satıra bir isim, nöbet sırasıyla</label>
+      <textarea id="c-members" rows="6" placeholder="Ali Yılmaz&#10;Mehmet Kaya&#10;…">${esc((CFG.defaultNames || []).join('\n'))}</textarea>
+      <label class="field" for="c-period">Tuvalet nöbeti ne sıklıkla değişsin?</label>
+      <select id="c-period">${periodOptions(7)}</select>
+      <button class="btn primary block" style="margin-top:16px" id="c-btn">Odayı kur</button>
+    </form>
+    <p class="foot">Açık kaynak · MIT lisansı</p>
+  </div>`;
+}
+
+const viewNotFound = () => `<div class="center"><div style="font-size:44px">🔎</div><h2>Oda bulunamadı</h2><p class="muted">Bu koda ait bir oda yok: <b>${esc(store && store.code)}</b></p><div class="grid2"><button class="btn" data-act="retry">Tekrar dene</button><button class="btn primary" data-act="new-room">Başka oda</button></div></div>`;
+const viewError = () => `<div class="center"><div style="font-size:44px">📡</div><h2>Bağlanılamadı</h2><p class="muted">${esc(errMsg)}</p><div class="grid2"><button class="btn" data-act="new-room">Başka oda</button><button class="btn primary" data-act="retry">Tekrar dene</button></div></div>`;
+
+/* ================= alt pencereler (sheet) ================= */
+function openSheet(html, opts = {}) {
+  const root = $('#sheet-root');
+  if (sheet && sheet.onClose) { const f = sheet.onClose; sheet = null; f(); }
+  sheet = { kind: opts.kind || '', mandatory: !!opts.mandatory, onClose: opts.onClose || null };
+  root.innerHTML = `<div class="scrim" ${sheet.mandatory ? '' : 'data-act="sheet-close"'}></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  root.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (opts.focus) setTimeout(() => { const f = root.querySelector(opts.focus); if (f) f.focus(); }, 60);
+}
+function closeSheet(silent) {
+  const root = $('#sheet-root');
+  root.classList.remove('open'); root.innerHTML = ''; document.body.style.overflow = '';
+  const s = sheet; sheet = null;
+  if (!silent && s && s.onClose) s.onClose();
+}
+function confirmSheet({ title, text = '', ok = 'Tamam', danger = false }) {
+  return new Promise(res => {
+    openSheet(`<div class="grab"></div><h2>${esc(title)}</h2>${text ? `<p class="lead">${esc(text)}</p>` : ''}<div class="grid2"><button class="btn" data-act="sheet-close">Vazgeç</button><button class="btn ${danger ? 'danger-fill' : 'primary'}" id="cf-yes">${esc(ok)}</button></div>`, { onClose: () => res(false) });
+    $('#cf-yes').addEventListener('click', () => { closeSheet(true); res(true); });
+  });
+}
+function promptSheet({ title, text = '', value = '', placeholder = '', ok = 'Kaydet', max = 40 }) {
+  return new Promise(res => {
+    openSheet(`<div class="grab"></div><h2>${esc(title)}</h2>${text ? `<p class="lead">${esc(text)}</p>` : ''}<form id="pf"><input type="text" id="pf-in" maxlength="${max}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"><div class="grid2"><button type="button" class="btn" data-act="sheet-close">Vazgeç</button><button class="btn primary">${esc(ok)}</button></div></form>`, { onClose: () => res(null), focus: '#pf-in' });
+    $('#pf').addEventListener('submit', e => { e.preventDefault(); const v = $('#pf-in').value.trim(); if (!v) return; closeSheet(true); res(v); });
+  });
+}
+
+function openWhoAmI() {
+  if (sheet && sheet.kind === 'who') return;
+  const mandatory = !byId(S, me);
+  openSheet(`<div class="grab"></div><h2>Sen kimsin?</h2><p class="lead">Bu cihazda kim olarak görüneceğini seç. Şifre yok; oda arkadaşlarına güveniyoruz 🙂</p><div class="pick">${S.members.map(m => `<button class="pick-row ${m.id === me ? 'on' : ''}" data-act="iam" data-id="${esc(m.id)}">${av(m, 'lg')}<span>${esc(m.name)}</span>${m.id === me ? '<span class="sub">şu an</span>' : ''}</button>`).join('')}</div>`, { kind: 'who', mandatory });
+}
+
+function openShare() {
+  const link = roomLink();
+  openSheet(`<div class="grab"></div><h2>Arkadaşlarını davet et</h2><p class="lead">Linki oda WhatsApp grubuna at. Açan herkes ismini seçer ve aynı odayı canlı görür.</p>
+    <div class="codebox"><div class="muted sm">Oda kodu</div><div class="code">${esc(store.code)}</div></div>
+    <input type="text" readonly value="${esc(link)}" class="linkbox" aria-label="Oda linki">
+    <div class="grid2"><button class="btn primary" data-act="share-link">Paylaş</button><button class="btn" data-act="copy-link">Kopyala</button></div>
+    <p class="muted sm" style="margin:12px 0 0">Link, odanın anahtarı gibidir; sadece oda arkadaşlarınla paylaş.</p>`);
+}
+
+/* ================= paylaşma, kopyalama, toast ================= */
+let toastTimer;
+function toast(msg, action) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button" id="toast-act">${esc(action.label)}</button>` : ''}`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), action ? 7000 : 2800);
+  if (action) $('#toast-act').addEventListener('click', () => { t.classList.remove('show'); action.run(); });
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Kopyalandı'); return; } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  toast(ok ? 'Kopyalandı' : 'Kopyalanamadı, metni elle seç');
+}
+async function shareText(text, title = 'Odamız') {
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  lastShare = text;
+  openSheet(`<div class="grab"></div><h2>Paylaş</h2><textarea readonly rows="7" aria-label="Paylaşılacak metin">${esc(text)}</textarea><div class="grid2"><a class="btn primary" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" data-act="copy-share">Kopyala</button></div>`);
+}
+
+function rulesText() {
+  const active = S.rules.filter(r => r.status === 'active');
+  const order = S.members.map(m => first(m.name)).join(' → ');
+  return `📜 ${S.name} · Oda kuralları\n\n${active.length ? active.map((r, i) => `${i + 1}. ${r.text}`).join('\n') : '(henüz kural yok)'}\n\n🧻 Tuvalet nöbet sırası: ${order}`;
+}
+function printRules() {
+  const active = S.rules.filter(r => r.status === 'active');
+  $('#print-area').innerHTML = `<h1>${esc(S.name)}</h1><h2>Oda kuralları</h2>${active.length ? `<ol>${active.map(r => `<li>${esc(r.text)}</li>`).join('')}</ol>` : '<p>Henüz kural yok.</p>'}<h2>Tuvalet nöbet sırası</h2><ol>${S.members.map(m => `<li>${esc(m.name)}</li>`).join('')}</ol><p class="pf">${esc(periodLabel(S.periodDays))} · Sıra, temizlik bitince bir sonraki kişiye geçer. · Odamız · ${fmtShort(Date.now())}</p>`;
+  try { window.print(); } catch { toast('Yazdırma bu tarayıcıda açılamadı'); }
+}
+
+/* ================= olaylar ================= */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch (act) {
+    case 'sheet-close': closeSheet(); break;
+    case 'tab': tab = el.dataset.tab; render(); scrollTo(0, 0); break;
+    case 'who': openWhoAmI(); break;
+    case 'iam': {
+      me = id; ls.set(meKey(), id); closeSheet(true); render();
+      if (justCreated && store.mode === 'firebase') { justCreated = false; openShare(); }
+      else toast(`Hoş geldin ${first(nm(id))}! 👋`);
+      break;
+    }
+    case 'clean': {
+      const cur = byId(S, S.currentId) || S.members[0];
+      if (cur.id !== me) {
+        const nx = byId(S, nextId(S, cur.id));
+        const ok = await confirmSheet({ title: `${gen(first(cur.name))} sırası`, text: `Tuvaletin temizlendiğini ${first(cur.name)} adına işaretliyorsun. Sıra ${dat(first(nx.name))} geçecek.`, ok: 'Evet, temizlendi' });
+        if (!ok) return;
+      }
+      const r = await run(s => A.clean(s, me));
+      if (r.ok) toast(`Eline sağlık! 🧽 Sıra ${dat(first(r.v.next))} geçti`, { label: 'Geri al', run: async () => { const u = await run(s => A.undoClean(s, r.v.id)); if (u.ok) toast('Geri alındı'); } });
+      break;
+    }
+    case 'remind': {
+      const cur = byId(S, S.currentId), dd = dayDiff(S), link = roomLink();
+      shareText(`🧽 ${first(cur.name)}, tuvalet nöbeti sende! Son gün: ${fmtLong(dueAt(S))}${dd < 0 ? ` (${-dd} gün gecikti 👀)` : ''}.${link ? `\nTemizleyince Odamız'da “Temizlendi”ye bas: ${link}` : ''}`, 'Tuvalet nöbeti');
+      break;
+    }
+    case 'swap': {
+      const cur = byId(S, S.currentId), n = S.members.length, ci = curIdx(S);
+      const others = []; for (let k = 1; k < n; k++) others.push([S.members[(ci + k) % n], k]);
+      openSheet(`<div class="grab"></div><h2>Kiminle takas?</h2><p class="lead">Sıra şu an ${esc(loc(first(cur.name)))}. Seçtiğin kişi şimdi temizler, ${esc(first(cur.name))} onun yerine geçer. Son gün değişmez.</p><div class="pick">${others.map(([m, k]) => `<button class="pick-row" data-act="swap-with" data-id="${esc(m.id)}">${av(m, 'lg')}<span>${esc(m.name)}</span><span class="sub">${k === 1 ? 'sıradaki' : `${k}. sırada`}</span></button>`).join('')}</div>`);
+      break;
+    }
+    case 'swap-with': {
+      closeSheet(true);
+      const r = await run(s => A.swap(s, me, id));
+      if (r.ok) toast(`${first(r.v.aName)} ⇄ ${first(r.v.bName)} takas edildi`, { label: 'Geri al', run: async () => { const u = await run(s => A.unswap(s, r.v)); if (u.ok) toast('Geri alındı'); } });
+      break;
+    }
+    case 'new-rule': {
+      const need = needOf(S.members.length);
+      openSheet(`<div class="grab"></div><h2>Yeni kural öner</h2><p class="lead">${need} kişi kabul edince kural geçerli olur. Senin oyun otomatik “kabul” sayılır.</p><form id="f-rule"><textarea id="r-text" rows="3" maxlength="280" placeholder="Örn. Gece 00.00'dan sonra ışıklar kapanır, telefonla kulaklıkla konuşulur."></textarea><span class="field">Konu</span><div class="chips">${CATS.map((c, i) => `<label class="chip"><input type="radio" name="cat" value="${c.k}" ${i === 0 ? 'checked' : ''}><span>${c.e} ${c.l}</span></label>`).join('')}</div><button class="btn primary block" style="margin-top:16px">Oylamaya sun</button></form>`, { focus: '#r-text' });
+      break;
+    }
+    case 'vote': {
+      const r = await run(s => A.vote(s, me, id, el.dataset.v));
+      if (r.ok && r.v === 'active') toast('✅ Kural kabul edildi!');
+      else if (r.ok && r.v === 'rejected') toast('Kural reddedildi');
+      break;
+    }
+    case 'withdraw': {
+      if (await confirmSheet({ title: 'Öneriyi geri çek?', text: 'Oylama silinecek.', ok: 'Geri çek', danger: true })) await run(s => A.withdraw(s, me, id));
+      break;
+    }
+    case 'rule-menu': {
+      const r = S.rules.find(x => x.id === id); if (!r) return;
+      openSheet(`<div class="grab"></div><h2>Kural</h2><p class="lead">${esc(r.text)}</p><button class="btn block danger" data-act="rule-remove" data-id="${esc(r.id)}">🗑️ Kuralı kaldır</button><button class="btn block" style="margin-top:8px" data-act="sheet-close">Kapat</button>`);
+      break;
+    }
+    case 'rule-remove': {
+      closeSheet(true);
+      if (await confirmSheet({ title: 'Kural kaldırılsın mı?', text: 'Kural arşive taşınır; istersen tekrar oylamaya açabilirsiniz. Bu işlem geçmişte görünür.', ok: 'Kaldır', danger: true })) {
+        const r = await run(s => A.removeRule(s, me, id)); if (r.ok) toast('Kural arşive taşındı');
+      }
+      break;
+    }
+    case 'reopen': {
+      const r = await run(s => A.reopen(s, me, id));
+      if (r.ok) toast(r.v === 'active' ? '✅ Kural kabul edildi!' : 'Tekrar oylamaya açıldı 🗳️');
+      break;
+    }
+    case 'share-rules': shareText(rulesText(), 'Oda kuralları'); break;
+    case 'print': printRules(); break;
+    case 'copy-share': copy(lastShare); break;
+    case 'rename-room': {
+      const v = await promptSheet({ title: 'Oda adı', value: S.name, placeholder: 'Örn. 214 numaralı oda' });
+      if (v) await run(s => A.setName(s, me, v));
+      break;
+    }
+    case 'm-add': {
+      const v = await promptSheet({ title: 'Kişi ekle', text: 'Yeni kişi nöbet sırasının sonuna eklenir.', placeholder: 'Ad Soyad', ok: 'Ekle' });
+      if (v) { const r = await run(s => A.addMember(s, me, v)); if (r.ok) toast(`${first(v)} eklendi`); }
+      break;
+    }
+    case 'm-rename': {
+      const m = byId(S, id); if (!m) return;
+      const v = await promptSheet({ title: 'İsmi düzenle', value: m.name });
+      if (v) await run(s => A.renameMember(s, me, id, v));
+      break;
+    }
+    case 'm-up': case 'm-down': await run(s => A.move(s, me, id, act === 'm-up' ? -1 : 1)); break;
+    case 'm-remove': {
+      const m = byId(S, id); if (!m) return;
+      if (await confirmSheet({ title: `${acc(first(m.name))} odadan çıkar?`, text: 'Nöbet sırasından ve bekleyen oylamalardan çıkar. Geçmiş kayıtları kalır.', ok: 'Çıkar', danger: true })) {
+        const r = await run(s => A.removeMember(s, me, id));
+        if (r.ok && id === me) { me = null; ls.del(meKey()); openWhoAmI(); }
+      }
+      break;
+    }
+    case 'invite': openShare(); break;
+    case 'share-link': shareText(`🏠 ${S.name} · Odamız\nTuvalet nöbeti ve oda kuralları burada. Linke dokun, ismini seç, ana ekrana ekle:\n${roomLink()}\n\nOda kodu: ${store.code}`, 'Odamız daveti'); break;
+    case 'copy-link': copy(roomLink()); break;
+    case 'tip-close': ls.set('odamiz:tip-install', '1'); render(); break;
+    case 'tip-how': tab = 'ayarlar'; render(); setTimeout(() => { const el2 = $('#install'); if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); break;
+    case 'install': {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch {}
+      deferredPrompt = null; render();
+      break;
+    }
+    case 'leave': {
+      if (!(await confirmSheet({ title: 'Bu cihazda odadan çık?', text: 'Oda silinmez; sadece bu cihaz odayı unutur. Linkle tekrar girebilirsin.', ok: 'Çık', danger: true }))) return;
+      ls.del(meKey()); ls.del('odamiz:room'); goWelcome();
+      break;
+    }
+    case 'reset-local': {
+      if (!(await confirmSheet({ title: 'Deneme verileri silinsin mi?', text: 'Bu cihazdaki deneme odası tamamen silinir.', ok: 'Sil', danger: true }))) return;
+      ls.del(meKey()); store.reset(); goWelcome();
+      break;
+    }
+    case 'new-room': ls.del('odamiz:room'); goWelcome(); break;
+    case 'retry': location.reload(); break;
+  }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'f-create') {
+    const name = cleanText($('#c-name').value, 40) || 'Odamız';
+    const names = [...new Set($('#c-members').value.split('\n').map(x => cleanText(x, 40)).filter(Boolean))].slice(0, 30);
+    if (names.length < 2) { toast('En az 2 kişi yaz (her satıra bir isim)'); return; }
+    const period = +$('#c-period').value || 7;
+    const state = newRoomState(name, names, period);
+    const btn = $('#c-btn'); btn.disabled = true; btn.textContent = 'Kuruluyor…';
+    try {
+      if (HAS_FB) {
+        const code = genCode();
+        const st = await makeFirebaseStore(CFG.firebase, code);
+        await Promise.race([st.create(state), new Promise((_, rej) => setTimeout(() => rej(new Error('network timeout')), 20000))]);
+        store = st; ls.set('odamiz:room', code); setUrlCode(code); justCreated = true;
+      } else {
+        store = makeLocalStore(); await store.create(state);
+      }
+      attach();
+    } catch (err) {
+      console.error(err); toast('Oda kurulamadı: ' + errText(err));
+      btn.disabled = false; btn.textContent = 'Odayı kur';
+    }
+  } else if (f.id === 'f-join') {
+    const code = normCode($('#j-code').value);
+    if (!code) { toast('Kod şöyle olmalı: ABCD-EFGH-JKLM'); return; }
+    openRoom(code);
+  } else if (f.id === 'f-rule') {
+    const text = $('#r-text').value.trim();
+    if (!text) { toast('Kuralı yaz'); return; }
+    const cat = (f.querySelector('input[name=cat]:checked') || {}).value;
+    closeSheet(true);
+    const r = await run(s => A.addRule(s, me, text, cat));
+    if (r.ok) toast(r.v === 'active' ? '✅ Kural kabul edildi!' : 'Oylamaya sunuldu 🗳️');
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-change=period]')) {
+    const d = +e.target.value;
+    run(s => A.setPeriod(s, me, d)).then(r => { if (r.ok) toast(`Nöbet: ${periodLabel(d)}`); });
+  }
+});
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.arch')) archOpen = e.target.open; }, true);
+document.addEventListener('focusin', e => { if (e.target.matches('.linkbox')) e.target.select(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet && !sheet.mandatory) closeSheet(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && screen === 'app' && !sheet) render(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (screen === 'app' && tab === 'ayarlar') render(); });
+
+/* ================= açılış ================= */
+function goWelcome() {
+  if (unsub) { try { unsub(); } catch {} unsub = null; }
+  store = null; S = null; me = null; setUrlCode(null);
+  screen = 'welcome'; tab = 'nobet'; render();
+}
+
+function attach() {
+  if (unsub) { try { unsub(); } catch {} }
+  unsub = store.subscribe((data, meta = {}) => {
+    if (!data) {
+      if (store.mode === 'local') { screen = 'welcome'; render(); }
+      else if (!meta.fromCache) { screen = 'notfound'; render(); }
+      return;
+    }
+    S = data; offline = !!meta.fromCache;
+    me = ls.get(meKey());
+    if (!byId(S, me)) me = null;
+    screen = 'app';
+    render();
+    if (!me) openWhoAmI();
+  }, err => {
+    console.error(err); errMsg = errText(err); screen = 'error'; render();
+  });
+}
+
+async function openRoom(code) {
+  screen = 'loading'; render();
+  setTimeout(() => { const h = $('#load-hint'); if (h) h.textContent = 'Bağlanıyor… İnternet bağlantını kontrol et.'; }, 8000);
+  try { store = await makeFirebaseStore(CFG.firebase, code); }
+  catch (err) { console.error(err); errMsg = 'Firebase yüklenemedi. İnternet bağlantını kontrol et.'; screen = 'error'; render(); return; }
+  ls.set('odamiz:room', code); setUrlCode(code);
+  attach();
+}
+
+function registerSW() {
+  if (CFG.noServiceWorker || !('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+function boot() {
+  registerSW();
+  const urlCode = normCode(new URLSearchParams(location.search).get('oda'));
+  if (HAS_FB) {
+    const code = urlCode || normCode(ls.get('odamiz:room'));
+    if (code) openRoom(code); else { screen = 'welcome'; render(); }
+  } else {
+    store = makeLocalStore();
+    if (store.exists()) attach(); else { screen = 'welcome'; render(); }
+  }
+}
+boot();
+</script>
+</body>
+</html>

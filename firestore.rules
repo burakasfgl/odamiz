@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Odamız — Firestore güvenlik kuralları
+// Her oda tek bir belgedir: rooms/{ODA-KODU}  (ör. rooms/K7QP-X3MA-9RTD)
+// 12 karakterlik rastgele oda kodu bir anahtar gibi çalışır:
+//  - kodu bilen okur ve yazar,
+//  - kimse odaları listeleyemez (kod tahmin edilemez),
+//  - kimse oda silemez.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{roomId} {
+      function validId() {
+        return roomId.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$');
+      }
+      function validRoom() {
+        let d = request.resource.data;
+        return d.members is list && d.members.size() >= 1 && d.members.size() <= 30
+          && d.rules is list && d.rules.size() <= 500
+          && d.log is list && d.log.size() <= 500
+          && d.periodDays is number && d.periodDays >= 1 && d.periodDays <= 60;
+      }
+      allow get: if validId();
+      allow create, update: if validId() && validRoom();
+      allow list, delete: if false;
+    }
+
+    // Başka her şey kapalı.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
